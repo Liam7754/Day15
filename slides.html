@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Assistant Tư vấn Tuyển sinh — Mini Project Proposal</title>
+<style>
+  :root {
+    --blue:    #1a56db;
+    --blue-dk: #1035a0;
+    --teal:    #0891b2;
+    --accent:  #f59e0b;
+    --bg:      #0f172a;
+    --bg2:     #1e293b;
+    --bg3:     #334155;
+    --text:    #f1f5f9;
+    --muted:   #94a3b8;
+    --green:   #10b981;
+    --red:     #ef4444;
+    --purple:  #8b5cf6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ── Slide container ── */
+  #deck { width: 100vw; height: 100vh; position: relative; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    padding: 48px 64px;
+    background: var(--bg);
+    opacity: 0;
+    transition: opacity .35s ease;
+  }
+  .slide.active { display: flex; opacity: 1; }
+
+  /* ── Navigation ── */
+  #nav {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 100;
+    background: rgba(30,41,59,.85);
+    backdrop-filter: blur(8px);
+    padding: 10px 24px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+  #nav button {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  #nav button:hover { background: var(--blue-dk); }
+  #nav button:disabled { background: var(--bg3); cursor: default; }
+  #counter { font-size: 13px; color: var(--muted); min-width: 60px; text-align: center; }
+
+  /* ── Dot indicators ── */
+  #dots {
+    position: fixed;
+    right: 32px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 100;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--bg3);
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+  }
+  .dot.active { background: var(--blue); transform: scale(1.4); }
+
+  /* ── Shared elements ── */
+  .slide-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(245,158,11,.12);
+    border: 1px solid rgba(245,158,11,.3);
+    padding: 4px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  h1 { font-size: 42px; font-weight: 800; line-height: 1.1; }
+  h2 { font-size: 28px; font-weight: 700; color: var(--text); }
+  h3 { font-size: 17px; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+  p, li { font-size: 15px; line-height: 1.6; color: var(--muted); }
+  li { margin-left: 18px; }
+
+  .accent { color: var(--accent); }
+  .blue   { color: #60a5fa; }
+  .green  { color: var(--green); }
+  .red    { color: var(--red); }
+  .purple { color: var(--purple); }
+
+  /* ── Grid ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 14px;
+    padding: 20px 22px;
+  }
+  .card-accent {
+    border-color: rgba(245,158,11,.3);
+    background: rgba(245,158,11,.05);
+  }
+  .card-blue {
+    border-color: rgba(96,165,250,.3);
+    background: rgba(96,165,250,.05);
+  }
+  .card-green {
+    border-color: rgba(16,185,129,.3);
+    background: rgba(16,185,129,.05);
+  }
+  .card-red {
+    border-color: rgba(239,68,68,.3);
+    background: rgba(239,68,68,.05);
+  }
+  .card-purple {
+    border-color: rgba(139,92,246,.3);
+    background: rgba(139,92,246,.05);
+  }
+
+  /* ── Table ── */
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    background: var(--bg3);
+    color: var(--text);
+    font-weight: 700;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  td {
+    padding: 9px 14px;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    color: var(--muted);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,.03); }
+
+  /* ── Progress bar ── */
+  .bar-wrap { background: var(--bg3); border-radius: 999px; height: 8px; overflow: hidden; margin-top: 6px; }
+  .bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--blue), var(--teal)); }
+
+  /* ── Big stat ── */
+  .stat-num { font-size: 38px; font-weight: 800; line-height: 1; }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* ── Timeline ── */
+  .timeline { display: flex; gap: 0; }
+  .tl-item { flex: 1; position: relative; padding: 0 12px; }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 0; right: 0;
+    height: 2px;
+    background: var(--bg3);
+  }
+  .tl-item:first-child::before { left: 50%; }
+  .tl-item:last-child::before  { right: 50%; }
+  .tl-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--blue);
+    margin: 9px auto 12px;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 0 4px rgba(26,86,219,.25);
+  }
+  .tl-label { font-size: 11px; color: var(--muted); text-align: center; }
+  .tl-title { font-size: 13px; font-weight: 700; text-align: center; color: var(--text); margin-top: 4px; }
+
+  /* ── Code block ── */
+  .code {
+    background: rgba(0,0,0,.4);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 13px;
+    color: #a5f3fc;
+    line-height: 1.7;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* ── Divider ── */
+  .divider { height: 1px; background: rgba(255,255,255,.07); margin: 16px 0; }
+
+  /* ── Slide 1 — Cover ── */
+  #s1 { justify-content: center; background: radial-gradient(ellipse at 30% 40%, rgba(26,86,219,.2) 0%, transparent 60%), var(--bg); }
+  #s1 h1 { font-size: 48px; max-width: 680px; margin-bottom: 16px; }
+  #s1 .sub { font-size: 17px; color: var(--muted); max-width: 560px; line-height: 1.6; margin-bottom: 32px; }
+  .tag-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tag {
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.12);
+    color: var(--muted);
+  }
+  .kpi-row { display: flex; gap: 32px; margin-top: 40px; }
+  .kpi-item { text-align: left; }
+  .kpi-num { font-size: 36px; font-weight: 800; color: var(--accent); line-height: 1; }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+  <!-- ═══════════ SLIDE 1 — COVER ═══════════ -->
+  <div class="slide active" id="s1">
+    <div class="badge" style="width:fit-content;margin-bottom:24px;">Mini Project Proposal · 2026</div>
+    <h1>AI Assistant<br /><span class="accent">Tư vấn Tuyển sinh</span><br />& Hỗ trợ Sinh viên</h1>
+    <p class="sub">Giải pháp Enterprise AI toàn diện — Hybrid Cloud, Multi-Agent RAG, và Reliability Architecture cho môi trường đại học Việt Nam.</p>
+    <div class="tag-row">
+      <span class="tag">Azure OpenAI</span>
+      <span class="tag">RAG Architecture</span>
+      <span class="tag">Hybrid Deployment</span>
+      <span class="tag">Multi-Agent</span>
+      <span class="tag">FastAPI</span>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-item">
+        <div class="kpi-num">&lt; 3s</div>
+        <div class="kpi-sub">Response P95 target</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-num">99.5%</div>
+        <div class="kpi-sub">Uptime SLA mùa cao điểm</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-num">65%</div>
+        <div class="kpi-sub">Giảm token cost</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-num">0</div>
+        <div class="kpi-sub">Data loss khi provider sập</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 2 — PROBLEM STATEMENT ═══════════ -->
+  <div class="slide" id="s2">
+    <div class="slide-header">
+      <div class="badge">Slide 2</div>
+      <h2>Problem Statement</h2>
+    </div>
+
+    <div class="grid-2" style="gap:24px;flex:1;">
+      <div>
+        <h3>Bài toán thực tế</h3>
+        <p style="margin-bottom:16px;">Mùa tuyển sinh, một trường đại học trung bình nhận <span class="accent" style="font-weight:700;">50.000+ lượt tư vấn</span> trong 60 ngày. Năng lực cán bộ có giới hạn, thông tin thay đổi liên tục, một câu trả lời sai có thể gây khiếu nại pháp lý.</p>
+
+        <div class="card card-red" style="margin-bottom:14px;">
+          <h3 class="red">Hậu quả phản hồi chậm</h3>
+          <p>Phản hồi > 2 giờ khiến <strong class="red">25–30% thí sinh</strong> tìm trường khác. Trong mùa tuyển sinh, mỗi giờ chậm = cơ hội mất đi vĩnh viễn.</p>
+        </div>
+
+        <div class="card card-accent" style="margin-bottom:14px;">
+          <h3>Traffic đột biến không dự đoán được</h3>
+          <p>Sau khi Bộ GD&ĐT công bố điểm thi, traffic tăng <strong class="accent">10–15× trong vòng 2 giờ</strong>. Hệ thống thường quá tải vào đúng thời điểm quan trọng nhất.</p>
+        </div>
+
+        <div class="card card-blue">
+          <h3 class="blue">Thông tin không đồng bộ</h3>
+          <p>Cán bộ tuyển sinh trả lời dựa trên văn bản cũ, AI hallucinate khi không có RAG. Thí sinh nhận thông tin mâu thuẫn từ nhiều kênh.</p>
+        </div>
+      </div>
+
+      <div>
+        <h3>Phân tích người dùng</h3>
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:14px;font-weight:600;">Thí sinh (primary)</span>
+            <span class="accent" style="font-size:13px;font-weight:700;">70%</span>
+          </div>
+          <div class="bar-wrap"><div class="bar" style="width:70%"></div></div>
+          <p style="margin-top:8px;font-size:13px;">Hỏi về ngành, điểm chuẩn, học phí, cơ hội việc làm</p>
+        </div>
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:14px;font-weight:600;">Sinh viên năm nhất</span>
+            <span class="blue" style="font-size:13px;font-weight:700;">20%</span>
+          </div>
+          <div class="bar-wrap"><div class="bar" style="width:20%;background:linear-gradient(90deg,#60a5fa,#818cf8)"></div></div>
+          <p style="margin-top:8px;font-size:13px;">Học vụ, đăng ký môn, lịch thi, thủ tục hành chính</p>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:14px;font-weight:600;">Cán bộ tuyển sinh</span>
+            <span class="green" style="font-size:13px;font-weight:700;">10%</span>
+          </div>
+          <div class="bar-wrap"><div class="bar" style="width:10%;background:linear-gradient(90deg,#10b981,#059669)"></div></div>
+          <p style="margin-top:8px;font-size:13px;">Review output AI, xử lý escalation, cập nhật knowledge base</p>
+        </div>
+
+        <div class="card card-accent" style="margin-top:14px;">
+          <h3>70% câu hỏi là lặp lại</h3>
+          <p>"Học phí bao nhiêu?", "Điểm chuẩn năm nay?", "Ngành X có học bổng không?" — cơ hội tối ưu lớn thông qua Semantic Caching.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 3 — ARCHITECTURE ═══════════ -->
+  <div class="slide" id="s3">
+    <div class="slide-header">
+      <div class="badge">Slide 3</div>
+      <h2>Solution Architecture — Hybrid Cloud</h2>
+    </div>
+
+    <div class="grid-2" style="flex:1;gap:24px;">
+      <div>
+        <h3>Quyết định triển khai: Hybrid</h3>
+        <div class="code">ON-PREM (Nhà trường)
+┌─────────────────────────────┐
+│ Vector Store (Qdrant)       │
+│ Embedding Model (bge-m3)    │
+│ Local LLM (Qwen2.5-7B)     │
+│ SIS Adapter (FastAPI)       │
+│ PostgreSQL (Sessions+Logs)  │
+│ Redis (Semantic Cache)      │
+│ RabbitMQ (Queue)            │
+└──────────┬──────────────────┘
+           │ prompt + context only
+           ▼
+AZURE OPENAI (Cloud)
+┌─────────────────────────────┐
+│ GPT-4o  (complex queries)   │
+│ GPT-3.5 (standard queries)  │
+│ Region: Southeast Asia      │
+│ ISO 27001 · SOC2 · SLA 99.9%│
+└─────────────────────────────┘</div>
+
+        <div class="card card-green" style="margin-top:14px;">
+          <h3 class="green">Tại sao Hybrid?</h3>
+          <p>PII thí sinh <strong>không bao giờ rời khỏi</strong> hạ tầng nội bộ. Inference scale linh hoạt trên cloud. Azure OpenAI cam kết không dùng data để train model.</p>
+        </div>
+      </div>
+
+      <div>
+        <h3>Request Flow</h3>
+        <div class="code">User Query
+  │
+  ▼ API Gateway + Rate Limiter
+  │
+  ▼ Semantic Cache
+  │  ├─ HIT  → Return instantly (0 LLM cost)
+  │  └─ MISS → Continue
+  │
+  ▼ Model Router
+  │  ├─ Simple  → Local LLM (Qwen2.5-7B)
+  │  ├─ Standard → GPT-3.5-turbo
+  │  └─ Complex  → GPT-4o
+  │
+  ▼ RAG Retrieval (Qdrant on-prem)
+  │   Top-k chunks → inject to prompt
+  │
+  ▼ LLM Inference (Azure OpenAI)
+  │
+  ▼ Response + Audit Log → User</div>
+
+        <div class="grid-2" style="margin-top:14px;gap:12px;">
+          <div class="card card-blue" style="text-align:center;">
+            <div class="stat-num blue">< 20ms</div>
+            <div class="stat-label">Classifier latency</div>
+          </div>
+          <div class="card card-accent" style="text-align:center;">
+            <div class="stat-num accent">< 3s</div>
+            <div class="stat-label">P95 response time</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 4 — ENTERPRISE CONSTRAINTS ═══════════ -->
+  <div class="slide" id="s4">
+    <div class="slide-header">
+      <div class="badge">Slide 4 · Worksheet 1</div>
+      <h2>3 Enterprise Constraints</h2>
+    </div>
+
+    <div class="grid-3" style="flex:1;gap:20px;">
+      <div class="card card-red" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="font-size:32px;">📋</div>
+        <h3 class="red">1. Audit Trail</h3>
+        <p>Mỗi câu trả lời AI phải gắn: timestamp, session ID, knowledge base version, model version, retrieved chunks, confidence score.</p>
+        <div class="divider"></div>
+        <p><strong style="color:var(--text);">Tại sao:</strong> Khi thí sinh khiếu nại thông tin sai, nhà trường cần bằng chứng pháp lý.</p>
+        <div class="divider"></div>
+        <p><strong style="color:var(--text);">Giải pháp:</strong> ELK Stack + Azure Monitor. Lưu trữ tối thiểu 3 năm.</p>
+      </div>
+
+      <div class="card card-blue" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="font-size:32px;">🔌</div>
+        <h3 class="blue">2. Tích hợp SIS Legacy</h3>
+        <p>Hệ thống quản lý sinh viên cũ (Oracle/PHP) không có REST API. AI cần tra cứu điểm, lịch học, học bổng real-time.</p>
+        <div class="divider"></div>
+        <p><strong style="color:var(--text);">Tại sao:</strong> Không có adapter → AI không thể cá nhân hóa câu trả lời → trải nghiệm kém.</p>
+        <div class="divider"></div>
+        <p><strong style="color:var(--text);">Giải pháp:</strong> FastAPI Integration Middleware + Redis cache (TTL 15–30 phút).</p>
+      </div>
+
+      <div class="card card-accent" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="font-size:32px;">👤</div>
+        <h3>3. Human-in-the-Loop</h3>
+        <p>AI không được tự quyết định: miễn học phí, học bổng đặc biệt, thay đổi ngành, giải quyết khiếu nại.</p>
+        <div class="divider"></div>
+        <p><strong style="color:var(--text);">Tại sao:</strong> Quyết định có hậu quả pháp lý cao → phải có cán bộ duyệt.</p>
+        <div class="divider"></div>
+        <p><strong style="color:var(--text);">Giải pháp:</strong> Confidence score &lt; 0.7 → auto-escalate. SLA cán bộ phản hồi 2h.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;display:flex;gap:32px;align-items:center;">
+      <div style="flex:1;">
+        <h3>Hidden Enterprise Cost — Đừng bỏ qua</h3>
+        <p>Chi phí <strong class="accent">Human Review</strong> (cán bộ kiểm tra output AI hàng ngày) thường <strong>không được tính vào TCO</strong>. Ước tính 1–2 FTE × 40% thời gian = <strong class="accent">$500–$1.000/tháng</strong> chi phí nhân sự ẩn.</p>
+      </div>
+      <div style="text-align:center;min-width:120px;">
+        <div class="stat-num accent">$800</div>
+        <div class="stat-label">Hidden cost/tháng<br />(thường bị bỏ qua)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 5 — COST OPTIMIZATION ═══════════ -->
+  <div class="slide" id="s5">
+    <div class="slide-header">
+      <div class="badge">Slide 5 · Worksheet 2 & 3</div>
+      <h2>Cost Anatomy & 3 Optimization Strategies</h2>
+    </div>
+
+    <div class="grid-2" style="flex:1;gap:24px;">
+      <div>
+        <h3>Cost Driver Analysis</h3>
+        <div class="card" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:14px;font-weight:600;">🥇 Token Cost (LLM Inference)</span>
+            <span class="accent" style="font-weight:700;">40–55%</span>
+          </div>
+          <div class="bar-wrap"><div class="bar" style="width:55%"></div></div>
+          <p style="margin-top:8px;font-size:13px;">~2.650 tokens/request × 30.000 req/ngày = $36.000/mùa nếu không tối ưu</p>
+        </div>
+        <div class="card" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:14px;font-weight:600;">🥈 Human Review (Hidden)</span>
+            <span class="red" style="font-weight:700;">25–35%</span>
+          </div>
+          <div class="bar-wrap"><div class="bar" style="width:30%;background:linear-gradient(90deg,var(--red),#f97316)"></div></div>
+          <p style="margin-top:8px;font-size:13px;">1–2 FTE × 40% thời gian. Chi phí thực tế lớn nhất mà hay bị bỏ qua trong TCO.</p>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:14px;font-weight:600;">🥉 Compute + Embedding</span>
+            <span class="blue" style="font-weight:700;">15–20%</span>
+          </div>
+          <div class="bar-wrap"><div class="bar" style="width:18%;background:linear-gradient(90deg,#60a5fa,#818cf8)"></div></div>
+          <p style="margin-top:8px;font-size:13px;">Server on-prem, reindex vector store. Giảm được nhiều nếu dùng local embedding.</p>
+        </div>
+      </div>
+
+      <div>
+        <h3>3 Chiến lược tối ưu</h3>
+
+        <div class="card card-green" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;">
+            <h3 class="green">① Semantic Caching</h3>
+            <span class="green" style="font-weight:700;font-size:15px;">−65%</span>
+          </div>
+          <p style="font-size:13px;">70% câu hỏi lặp lại với cách diễn đạt khác. Cosine similarity ≥ 0.92 → trả cached response, không gọi LLM. Redis + pgvector. Cache hit rate mục tiêu: &gt;60% trong mùa cao điểm.</p>
+        </div>
+
+        <div class="card card-blue" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;">
+            <h3 class="blue">② Model Routing (Tiered LLM)</h3>
+            <span class="blue" style="font-weight:700;font-size:15px;">−50%</span>
+          </div>
+          <p style="font-size:13px;margin-bottom:8px;">Phân loại query bằng BERT classifier (&lt;20ms):</p>
+          <table>
+            <tr><th>Tier</th><th>Model</th><th>Cost</th><th>Traffic</th></tr>
+            <tr><td>Simple FAQ</td><td>Qwen2.5 (local)</td><td class="green">$0</td><td>40%</td></tr>
+            <tr><td>Standard</td><td>GPT-3.5-turbo</td><td class="accent">Low</td><td>40%</td></tr>
+            <tr><td>Complex</td><td>GPT-4o</td><td class="red">High</td><td>20%</td></tr>
+          </table>
+        </div>
+
+        <div class="card card-accent">
+          <div style="display:flex;justify-content:space-between;">
+            <h3>③ Incremental Reindex</h3>
+            <span class="accent" style="font-weight:700;font-size:15px;">~$0</span>
+          </div>
+          <p style="font-size:13px;">SHA-256 hash check → chỉ embed documents thay đổi. Self-hosted bge-m3 → embedding cost = $0. Batch 2×/tuần thay vì real-time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 6 — RELIABILITY ═══════════ -->
+  <div class="slide" id="s6">
+    <div class="slide-header">
+      <div class="badge">Slide 6 · Worksheet 4</div>
+      <h2>Scaling & Reliability — Fallback Architecture</h2>
+    </div>
+
+    <div class="grid-2" style="flex:1;gap:24px;">
+      <div>
+        <h3>Multi-Provider Failover Chain</h3>
+        <div class="code">User Request
+  │
+  ▼ [1] Azure GPT-4o (Primary)
+  │   FAIL? ↓
+  ▼ [2] Azure GPT-3.5 (region khác)
+  │   FAIL? ↓
+  ▼ [3] Local LLM — Qwen2.5-7B
+  │       (on-prem, luôn available)
+  │   FAIL? ↓
+  ▼ [4] Static FAQ (pre-rendered HTML)
+  │       + Queue câu hỏi → async
+  │
+  ▼ [5] Email/SMS fulfillment
+        khi provider khôi phục</div>
+
+        <div class="card card-green" style="margin-top:14px;">
+          <h3 class="green">Zero Data Loss Guarantee</h3>
+          <p style="font-size:13px;">Input thí sinh lưu vào PostgreSQL on-prem <strong>trước khi gọi LLM</strong>. Dù provider hoàn toàn sập → câu hỏi vẫn trong queue → tự động xử lý và gửi về email khi khôi phục.</p>
+        </div>
+      </div>
+
+      <div>
+        <h3>Circuit Breaker Parameters</h3>
+        <table style="margin-bottom:16px;">
+          <tr><th>Trạng thái</th><th>Điều kiện</th><th>Hành động</th></tr>
+          <tr><td class="green">CLOSED</td><td>Bình thường</td><td>Gọi LLM bình thường</td></tr>
+          <tr><td class="red">OPEN</td><td>Lỗi >30% / 60s<br/>Latency P95 >5s</td><td>Static FAQ + Queue</td></tr>
+          <tr><td class="accent">HALF-OPEN</td><td>Sau 30s</td><td>Test 1 request thật</td></tr>
+        </table>
+
+        <h3 style="margin-bottom:12px;">Xử lý Response Chậm (critical)</h3>
+        <div class="grid-2" style="gap:10px;">
+          <div class="card card-blue" style="font-size:13px;">
+            <strong class="blue">Streaming</strong><br/>
+            <span>Stream token đầu tiên ngay khi LLM generate. Perceived latency giảm 60%.</span>
+          </div>
+          <div class="card card-accent" style="font-size:13px;">
+            <strong class="accent">Queue Position</strong><br/>
+            <span>"Bạn ở #12, ước tính 30s" thay vì màn hình trắng.</span>
+          </div>
+          <div class="card" style="font-size:13px;">
+            <strong>Timeout Aggressive</strong><br/>
+            <span>Nếu không có token trong 2s → switch Tier thấp hơn.</span>
+          </div>
+          <div class="card" style="font-size:13px;">
+            <strong>Status Page</strong><br/>
+            <span>Real-time system status → giảm tải hotline.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;display:flex;gap:24px;align-items:center;">
+      <div style="flex:1;display:flex;gap:32px;">
+        <div style="text-align:center;">
+          <div class="stat-num green">99.5%</div>
+          <div class="stat-label">Uptime SLA</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="stat-num accent">&lt; 3s</div>
+          <div class="stat-label">P95 latency</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="stat-num blue">0</div>
+          <div class="stat-label">Data loss</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="stat-num purple">5</div>
+          <div class="stat-label">Fallback tiers</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 7 — ROADMAP & PHASE 2 ═══════════ -->
+  <div class="slide" id="s7">
+    <div class="slide-header">
+      <div class="badge">Slide 7 · Phase 2</div>
+      <h2>Roadmap & Strategic Direction</h2>
+    </div>
+
+    <div class="timeline" style="margin-bottom:24px;">
+      <div class="tl-item">
+        <div class="tl-dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(16,185,129,.25)"></div>
+        <div class="tl-label">Tháng 0–3</div>
+        <div class="tl-title">Phase 1 MVP</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:var(--blue);"></div>
+        <div class="tl-label">Tháng 4–6</div>
+        <div class="tl-title">Production Hardening</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:var(--accent);"></div>
+        <div class="tl-label">Tháng 7–9</div>
+        <div class="tl-title">Multi-Agent RAG</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:var(--purple);"></div>
+        <div class="tl-label">Tháng 10–12</div>
+        <div class="tl-title">Platform Expansion</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="flex:1;gap:20px;">
+      <div>
+        <div class="card card-green" style="margin-bottom:14px;">
+          <h3 class="green">Phase 1 — MVP (0–3 tháng)</h3>
+          <ul style="font-size:13px;color:var(--muted);list-style:none;margin:0;display:flex;flex-direction:column;gap:6px;">
+            <li>✅ RAG trên FAQ tuyển sinh tĩnh</li>
+            <li>✅ Chat interface web (React/Next.js)</li>
+            <li>✅ Audit logging cơ bản</li>
+            <li>✅ Hybrid deployment (Azure + on-prem)</li>
+            <li>✅ Semantic cache + model routing cơ bản</li>
+          </ul>
+        </div>
+
+        <div class="card card-blue">
+          <h3 class="blue">Phase 1.5 — Hardening (4–6 tháng)</h3>
+          <ul style="font-size:13px;color:var(--muted);list-style:none;margin:0;display:flex;flex-direction:column;gap:6px;">
+            <li>⚙️ Tích hợp SIS (FastAPI adapter)</li>
+            <li>⚙️ Multi-provider failover chain</li>
+            <li>⚙️ Human-in-the-loop workflow</li>
+            <li>⚙️ Dashboard monitoring (Grafana)</li>
+            <li>⚙️ Load test trước mùa tuyển sinh</li>
+          </ul>
+        </div>
+      </div>
+
+      <div>
+        <div class="card card-accent" style="margin-bottom:14px;">
+          <h3>Phase 2 — Multi-Agent RAG (7–9 tháng)</h3>
+          <div class="code" style="font-size:12px;padding:12px;">Orchestrator Agent
+   ├── Agent Tuyển sinh
+   │    (điểm chuẩn, ngành, xét tuyển)
+   ├── Agent Học vụ
+   │    (lịch học, đăng ký môn, học bổng)
+   └── Agent Hành chính
+        (giấy tờ, biểu mẫu, thủ tục)</div>
+          <p style="font-size:13px;margin-top:8px;">Tận dụng FastAPI + Multi-agent để mỗi domain scale độc lập, onboard domain mới (Thư viện, KTX) không cần refactor core.</p>
+        </div>
+
+        <div class="card card-purple">
+          <h3 class="purple">KPI Phase 2 Targets</h3>
+          <div class="grid-2" style="gap:10px;margin-top:8px;">
+            <div style="text-align:center;">
+              <div style="font-size:22px;font-weight:800;color:var(--purple);">&lt;10%</div>
+              <div style="font-size:11px;color:var(--muted);">Escalation rate</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:22px;font-weight:800;color:var(--accent)">&gt;60%</div>
+              <div style="font-size:11px;color:var(--muted);">Cache hit rate</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:22px;font-weight:800;color:var(--blue)">&lt;$0.02</div>
+              <div style="font-size:11px;color:var(--muted);">Cost/conversation</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:22px;font-weight:800;color:var(--green)">−50%</div>
+              <div style="font-size:11px;color:var(--muted);">Human review effort</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /#deck -->
+
+<!-- Navigation -->
+<div id="nav">
+  <button id="btnPrev" onclick="go(-1)" disabled>← Prev</button>
+  <span id="counter">1 / 7</span>
+  <button id="btnNext" onclick="go(1)">Next →</button>
+</div>
+
+<!-- Dots -->
+<div id="dots"></div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const counter = document.getElementById('counter');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const dotsEl  = document.getElementById('dots');
+  let cur = 0;
+
+  // Build dots
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  });
+
+  function goTo(n) {
+    slides[cur].classList.remove('active');
+    dotsEl.children[cur].classList.remove('active');
+    cur = n;
+    slides[cur].classList.add('active');
+    dotsEl.children[cur].classList.add('active');
+    counter.textContent = `${cur + 1} / ${slides.length}`;
+    btnPrev.disabled = cur === 0;
+    btnNext.disabled = cur === slides.length - 1;
+  }
+
+  function go(dir) { goTo(Math.max(0, Math.min(slides.length - 1, cur + dir))); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+  });
+</script>
+</body>
+</html>
